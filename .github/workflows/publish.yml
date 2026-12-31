@@ -1,0 +1,30 @@
+name: Publish verified Python preview
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'db3ai/framework-python'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Retrieve and verify reviewed release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cd dist
+          for file in db3_framework-0.1.0a1-py3-none-any.whl db3_framework-0.1.0a1.tar.gz; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' "https://github.com/db3ai/framework-python/releases/download/v0.1.0a1/$file" -o "$file"
+          done
+          sha256sum --check --strict <<'CHECKSUMS'
+          af0dcd201c13e479c8d0f688d4519c363c5d364faeb893f117b71c9977afbccd  db3_framework-0.1.0a1-py3-none-any.whl
+          cd9f29677748bed55da9e5ae26c4b4cc1788645f4f16d910ba95650a821c78a7  db3_framework-0.1.0a1.tar.gz
+          CHECKSUMS
+      - name: Publish the exact GitHub release to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
