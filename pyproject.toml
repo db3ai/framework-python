@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "db3-framework"
+version = "0.1.0a1"
+description = "db3 Python workers and optional self-hosted CPU embeddings"
+readme = "docs/PACKAGE.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["db3", "redis", "embeddings", "workers"]
+classifiers = [
+	"Development Status :: 3 - Alpha",
+	"Programming Language :: Python :: 3 :: Only",
+	"Programming Language :: Python :: 3.11",
+	"Programming Language :: Python :: 3.12",
+	"Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.urls]
+Framework = "https://db3.ai/framework"
+
+[project.optional-dependencies]
+redis = ["redis>=6.2,<9"]
+embeddings = ["numpy>=1.26,<3", "onnxruntime>=1.20,<2", "tokenizers>=1.0.1,<2"]
+server = ["uvicorn>=0.34,<1"]
+
+[project.scripts]
+db3-ai = "db3.ai.cli:main"
+
+[tool.setuptools]
+packages = ["db3", "db3.ai", "db3._examples", "db3._guides"]
+package-dir = { db3 = "src/db3", "db3._examples" = "examples", "db3._guides" = "docs" }
+include-package-data = false
+
+[tool.setuptools.package-data]
+db3 = ["py.typed", "queue-scripts.json"]
+"db3._examples" = ["dispatch.*", "ai_server/*.py", "ai_server/*.mjs", "ai_server/*.md", "ai_server/pages.json"]
+"db3._guides" = ["EDITION.md", "PACKAGE.md"]
